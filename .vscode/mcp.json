@@ -1,0 +1,35 @@
+{
+	"sandbox": {
+		"network": {
+			"allowedDomains": [
+				"*",
+				"mcp.exa.ai"
+			]
+		}
+	},
+	"servers": {
+		"vscode-file-mcp": {
+			"type": "stdio",
+			"command": "node",
+			"args": [
+				"${workspaceFolder}/dist/index.js"
+			],
+			"env": {
+				"MCP_ROOT": "${workspaceFolder}"
+			},
+			"sandboxEnabled": false,
+			"filesystem": {
+				"allowWrite": [
+					"${workspaceFolder}"
+				]
+			},
+			"permissions": {
+				"tools": {
+					"run_command": "ask",
+					"web_fetch": "allowed",
+					"web_search": "allowed"
+				}
+			}
+		}
+	}
+}

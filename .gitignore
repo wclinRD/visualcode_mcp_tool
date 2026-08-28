@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# 編輯工具備份
+*.apply.bak
+
+# 測試暫存 / 沙箱
+mcp-test-sandbox/
+test/_tmp/
+test/_sys-*/
+cp_dst_fixed.txt
+mv_dst_fixed.txt
+sys_multi_a.txt
+sys_multi_b.txt
+cpdir_copy
