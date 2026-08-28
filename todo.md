@@ -115,3 +115,20 @@
 - ✅ 單元測試：140 tests 全過（原 115 + 新增 25）
 - ✅ 系統測試：20 cases 全過
 - ✅ `npm run build` 編譯通過
+
+## Stage 4.8 — thinking_breakdown 結構化推理工具 ✅（已完成）
+- [x] **T31** 新增 `thinking_breakdown` 工具（對應 Smart MCP `smart_think`）：
+  - 四種模式：`cit`（預設，BN-DP 自動分支）、`beam`（多路徑）、`forest`（多樹共識）、`structured`（五段式 GOAL/STATE/ALGO/EDGE/VERIFY）
+  - 10 種引導模板：debug/refactor/feature/research/decision/analyze/plan_execute/retrospect/architecture/peer_review
+  - `hypothesis` / `verification`：假設與驗證區塊（自動偵測 PASS/FAIL）
+  - `branching_needed` / `branch_reasoning`：cit 模式分支判斷
+  - `thought_number` / `total_thoughts`：思考進度追蹤
+  - 純邏輯工具，無檔案操作，readOnly
+- [x] 新增 `src/handlers/thinking.ts` + 註冊於 `src/index.ts`
+- [x] 新增 12 個單元測試（`test/unit-thinking.ts`）+ 更新系統測試工具數量（17→18）
+
+## 驗證結果（Stage 4.8）
+- ✅ 單元測試：152 tests 全過（原 140 + 新增 12）
+- ✅ 系統測試：20 cases 全過（工具數 17→18）
+- ✅ `npm run build` 編譯通過
+- ✅ 真實端到端驗證：cit / structured 模式、假設驗證 PASS/FAIL、分支判斷均正常

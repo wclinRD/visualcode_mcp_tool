@@ -23,6 +23,7 @@
 | Extension | `run_command` | 執行 shell 指令（cwd 限制在根目錄內、含逾時） |
 | Extension | `web_fetch` | 抓取 URL 內容（完整 exa_crawl：多 URL、clean/markdown/chunk/render、headers/cookie/retry、compress） |
 | Extension | `web_search` | 完整 Exa 語意搜尋（search_type/category/domain/日期/highlights/code），無 key 自動 fallback DuckDuckGo |
+| Extension | `thinking_breakdown` | 結構化逐步推理引擎（對應 smart_think）：cit/beam/forest/structured 四模式、10 種引導模板、假設/驗證、分支判斷 |
 
 ## 安裝與建置
 
@@ -63,7 +64,8 @@ node test-mcp.mjs
 │       ├── edit.ts           # edit_file, multi_edit, apply_patch
 │       ├── search.ts         # list_dir, glob_file, grep_file, file_info
 │       ├── dangerous.ts      # delete, move, copy
-│       └── extension.ts      # run_command, web_fetch, web_search
+│       ├── extension.ts      # run_command, web_fetch, web_search
+│       └── thinking.ts       # thinking_breakdown（結構化推理）
 ├── .vscode/mcp.json          # VS Code MCP 設定
 └── test-mcp.mjs              # 整合測試
 ```

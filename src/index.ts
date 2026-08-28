@@ -52,6 +52,10 @@ import {
   webSearchSchema,
   webSearchHandler,
 } from './handlers/extension.js';
+import {
+  thinkingBreakdownSchema,
+  thinkingBreakdownHandler,
+} from './handlers/thinking.js';
 
 const server = new McpServer({
   name: 'vscode-file-mcp',
@@ -248,6 +252,18 @@ server.registerTool(
     annotations: { readOnlyHint: true },
   },
   webSearchHandler as never
+);
+
+// ---- Extension: thinking / reasoning ----
+server.registerTool(
+  'thinking_breakdown',
+  {
+    title: 'Thinking Breakdown',
+    description: '結構化逐步推理引擎（對應 smart_think）：支援 cit/beam/forest/structured 四種模式、10 種引導模板、假設/驗證、分支判斷。用於除錯、重構、決策、分析等需要系統化思考的任務。',
+    inputSchema: thinkingBreakdownSchema,
+    annotations: { readOnlyHint: true },
+  },
+  thinkingBreakdownHandler as never
 );
 
 async function main() {

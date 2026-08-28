@@ -36,9 +36,9 @@ function check(name, cond) {
 
 // ---- 1. listTools：全部 tool 可註冊 ----
 const tools = await client.listTools();
-  check('listTools：17 個工具全部註冊', tools.tools.length === 17);
+  check('listTools：18 個工具全部註冊', tools.tools.length === 18);
   const names = tools.tools.map((t) => t.name).sort();
-  check('工具名稱含預期', ['apply_patch','copy','create_directory','create_file','delete','edit_file','file_info','grep_file','list_dir','move','multi_edit','read_file','run_command','web_fetch','web_search','write_file'].every((n) => names.includes(n)));
+  check('工具名稱含預期', ['apply_patch','copy','create_directory','create_file','delete','edit_file','file_info','grep_file','list_dir','move','multi_edit','read_file','run_command','thinking_breakdown','web_fetch','web_search','write_file'].every((n) => names.includes(n)));
 
 // ---- 2. write → read（端到端）----
 const rel = 'sys_sample.txt';
