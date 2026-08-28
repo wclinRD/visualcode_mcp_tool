@@ -56,6 +56,20 @@ await client.callTool({ name: 'read_file', arguments: { file_path: rel } }); // 
 const multiRes = await client.callTool({ name: 'multi_edit', arguments: { file_path: rel, edits: [ { old_string: 'x', new_string: 'X' }, { old_string: 'z', new_string: 'Z' } ] } });
 check('multi_edit：isError=false', multiRes.isError !== true);
 
+// ---- 4b. edit_file 支援 edits array（多筆取代）----
+await client.callTool({ name: 'write_file', arguments: { file_path: rel, content: 'p\nq\nr\n' } });
+await client.callTool({ name: 'read_file', arguments: { file_path: rel } }); // markRead
+const editEditsRes = await client.callTool({ name: 'edit_file', arguments: { file_path: rel, edits: [ { old_string: 'p', new_string: 'P' }, { old_string: 'r', new_string: 'R' } ] } });
+check('edit_file 支援 edits array：isError=false', editEditsRes.isError !== true);
+const editEditsRead = await client.callTool({ name: 'read_file', arguments: { file_path: rel } });
+check('edit_file 支援 edits array：內容正確套用', editEditsRead.content[0].text.includes('P') && editEditsRead.content[0].text.includes('R'));
+
+// ---- 4c. edit_file 同時提供 old_string 與 edits 應被拒（二選一）----
+await client.callTool({ name: 'write_file', arguments: { file_path: rel, content: 'a\nb\n' } });
+await client.callTool({ name: 'read_file', arguments: { file_path: rel } });
+const bothRes = await client.callTool({ name: 'edit_file', arguments: { file_path: rel, old_string: 'a', new_string: 'A', edits: [ { old_string: 'b', new_string: 'B' } ] } });
+check('edit_file 同時提供 old_string+edits 被拒（isError=true）', bothRes.isError === true);
+
 // ---- 5. apply_patch（端到端）----
 await client.callTool({ name: 'write_file', arguments: { file_path: rel, content: 'l1\nl2\n' } });
 await client.callTool({ name: 'read_file', arguments: { file_path: rel } });

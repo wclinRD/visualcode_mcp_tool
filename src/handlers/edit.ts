@@ -38,12 +38,49 @@ function applySingleReplace(content: string, oldString: string, newString: strin
   return { content: content.slice(0, idx) + newString + content.slice(idx + oldString.length), count: 1 };
 }
 
-/** edit_file：單筆取代（read-before-edit） */
-export const editFileSchema = z.object({
-  file_path: z.string().describe('要編輯的檔案路徑'),
-  old_string: z.string().describe('要被取代的原文（需唯一）'),
-  new_string: z.string().describe('取代後的新文字'),
-});
+/** 單筆取代的輸入欄位（old_string + new_string） */
+const singleEditFields = {
+  old_string: z.string().optional().describe('要被取代的原文（需唯一）'),
+  new_string: z.string().optional().describe('取代後的新文字'),
+};
+
+/** 多筆取代的輸入欄位（edits array） */
+const editsArrayField = {
+  edits: z
+    .array(
+      z.object({
+        old_string: z.string(),
+        new_string: z.string(),
+      })
+    )
+    .min(1)
+    .optional()
+    .describe('依序套用的取代清單（與 old_string/new_string 二選一）'),
+};
+
+/** edit_file：單筆取代或 edits array 多筆取代（read-before-edit） */
+export const editFileSchema = z
+  .object({
+    file_path: z.string().describe('要編輯的檔案路徑'),
+    ...singleEditFields,
+    ...editsArrayField,
+  })
+  .refine(
+    (v) => {
+      const hasSingle = v.old_string !== undefined || v.new_string !== undefined;
+      const hasEdits = v.edits !== undefined;
+      // 單筆必須同時提供 old_string 與 new_string
+      if (hasSingle && !(v.old_string !== undefined && v.new_string !== undefined)) {
+        return false;
+      }
+      // 必須提供其中一種（單筆或 edits），且不可同時提供兩者
+      return (hasSingle || hasEdits) && !(hasSingle && hasEdits);
+    },
+    {
+      message:
+        'edit_file 需提供 old_string + new_string（單筆）或 edits array（多筆），且兩者擇一，不可同時提供。',
+    }
+  );
 
 export async function editFileHandler(args: z.infer<typeof editFileSchema>, ctx: { sessionId?: string }) {
   const resolved = resolveWithinRoot(args.file_path);
@@ -54,11 +91,30 @@ export async function editFileHandler(args: z.infer<typeof editFileSchema>, ctx:
 
   try {
     const original = fs.readFileSync(resolved, 'utf8');
-    const result = applySingleReplace(original, args.old_string, args.new_string);
-    if ('error' in result) return fail(result.error);
-    fs.writeFileSync(resolved, result.content, 'utf8');
+    let content = original;
+    let applied = 0;
+
+    if (args.edits) {
+      // 多筆取代（edits array）
+      for (const edit of args.edits) {
+        const result = applySingleReplace(content, edit.old_string, edit.new_string);
+        if ('error' in result) {
+          return fail(`第 ${applied + 1} 筆取代失敗：${result.error}`);
+        }
+        content = result.content;
+        applied++;
+      }
+    } else {
+      // 單筆取代（old_string + new_string）
+      const result = applySingleReplace(content, args.old_string!, args.new_string!);
+      if ('error' in result) return fail(result.error);
+      content = result.content;
+      applied = 1;
+    }
+
+    fs.writeFileSync(resolved, content, 'utf8');
     readState.markRead(sessionId, resolved);
-    return ok(`已取代 1 處於 ${resolved}`, `edit_file: ${path.basename(resolved)}`);
+    return ok(`已取代 ${applied} 處於 ${resolved}`, `edit_file: ${path.basename(resolved)}`);
   } catch (e) {
     return fail(`編輯失敗：${(e as Error).message}`);
   }
